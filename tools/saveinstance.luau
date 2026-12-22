@@ -112,10 +112,18 @@ end
 local function loadSomeHub(filename, useFlatEnv)
 	local cache = USSI_FOLDER .. filename .. ".luau"
 	local function fetch(base)
-		local ok, src = pcall(game.HttpGet, game, base .. filename .. ".luau", true)
-		return ok and src and src ~= "" and loadstring(src, filename), src
+		local url = base .. filename .. ".luau"
+		local ok, src = pcall(game.HttpGet, game, url, true)
+		if not ok or type(src) ~= "string" or src == "" then
+			ok, src = pcall(game.HttpGet, game, url)
+		end
+		return ok and type(src) == "string" and src ~= "" and loadstring(src, filename), src
 	end
-	local fn, src = fetch("https://raw.githubusercontent.com/luau/SomeHub/main/")
+	local cloudBase = GLOBAL_ENV.__DexecCloudBase or "https://raw.githubusercontent.com/unreleaseddots/dexechub/main/"
+	local fn, src = fetch(cloudBase .. "tools/deps/")
+	if not fn and cloudBase ~= "https://raw.githubusercontent.com/unreleaseddots/dexechub/main/" then
+		fn, src = fetch("https://raw.githubusercontent.com/unreleaseddots/dexechub/main/tools/deps/")
+	end
 	if not fn then
 		fn, src = fetch("https://codeberg.org/phoriah/SomeHub/raw/branch/main/")
 	end
